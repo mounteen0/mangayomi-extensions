@@ -317,7 +317,7 @@ const h = createHarness();
 h.uiPrefs.set("translate_lists", false);
 
 // 1. Version 1.1.0 & Slow 15s Cloudflare Client.get auto-switching to direct WebView mode!
-assert.equal(h.sources[0].version, "1.1.1");
+assert.equal(h.sources[0].version, "1.1.2");
 h.setGetResponder(() => {
     h.advanceClock(15500);
     return { statusCode: 200, body: "<!--rank-p1-->" };
@@ -472,4 +472,4 @@ assert.equal(slowCalls, 2);
 assert.equal(nextChapterHtml.includes("[AI 번역 백그라운드 진행 중]"), false);
 assert.ok(nextChapterHtml.includes("임서가 다음 날 아침 눈을 떴다."));
 
-console.log("PASS: TTKS (ttks.tw) v1.1.1 unified prompt, app-local glossary/cache, 1-100ch virtual chapter 0 bootstrap, frequency tracking, and reader budget checks passed");
+console.log("PASS: TTKS (ttks.tw) v1.1.2 unified prompt, app-local glossary/cache, 1-100ch virtual chapter 0 bootstrap, frequency tracking, and reader budget checks passed");

@@ -4,7 +4,7 @@ const mangayomiSources = [{
     "lang": "zh",
     "baseUrl": "https://ttks.tw",
     "iconUrl": "https://raw.githubusercontent.com/example/mangayomi-extensions/main/icon/ttks.png",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "sourceCodeLanguage": 1,
     "itemType": 2,
     "isManga": false,
