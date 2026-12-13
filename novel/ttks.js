@@ -54,7 +54,7 @@ const BOOTSTRAP_FETCH_CONCURRENCY = 8;
 const BOOTSTRAP_MAX_CHAPTER_CHARS = 3800;
 const VIRTUAL_GLOSSARY_CHAPTER_TITLE = "0 - [\ub2e8\uc5b4\uc9d1 \ud655\uc778 / \ucd08\uae30 \uc77c\uad04 \ucd94\ucd9c]";
 
-// Lightweight L1 local backup (Bifrost Go plugin holds unlimited permanent L2 disk storage)
+// App-local storage caps
 const MAX_CACHED_CHAPTERS = 120;
 const MAX_CACHED_META_WORKS = 50;
 const MAX_GLOSSARY_WORKS = 100;
@@ -722,7 +722,7 @@ function renderVirtualGlossaryHtml(workId, workTitle, sortedEntries, deletions, 
         `<h2>[\ub2e8\uc5b4\uc9d1 \uad00\ub9ac] ${escapeHtml(titleLabel)}</h2>`,
         statusHtml,
         "<hr>",
-        "<p><b>\ud3b8\uc9d1 \uc548\ub0b4:</b> Bifrost \ud50c\ub7ec\uadf8\uc778 \uc0ac\uc6a9 \uc2dc \uc11c\ubc84\uc758 <code>glossaries/" + escapeHtml(workId) + ".txt</code> \ud30c\uc77c\uc744 \uc9c1\uc811 \uc218\uc815\u00b7\uc800\uc7a5\ud558\uc2dc\uba74 \uc989\uc2dc \ubc18\uc601\ub429\ub2c8\ub2e4. \uc571 \uc548\uc5d0\uc11c \ud1b5\uc9f8\ub85c \uc218\uc815\ud558\ub824\uba74 \uc544\ub798 <code>[replace:" + escapeHtml(workId) + "]</code> \ubd80\ud130 \ub05d\uae4c\uc9c0 \ubcf5\uc0ac\ud574 \uba54\ubaa8\uc7a5\uc5d0\uc11c \ud3b8\uc9d1\ud55c \ub4a4 \ud655\uc7a5 \uc124\uc815\uc758 <b>\ub2e8\uc5b4\uc9d1 \uac1c\ubcc4 \ucd94\uac00\u00b7\uc218\uc815\u00b7\uc0ad\uc81c</b>\uc5d0 \ubd99\uc5ec\ub123\uc73c\uc138\uc694.</p>",
+        "<p><b>\ud3b8\uc9d1 \uc548\ub0b4:</b> \uc571 \uc548\uc5d0\uc11c \ud1b5\uc9f8\ub85c \uc218\uc815\ud558\ub824\uba74 \uc544\ub798 <code>[replace:" + escapeHtml(workId) + "]</code> \ubd80\ud130 \ub05d\uae4c\uc9c0 \ubcf5\uc0ac\ud574 \uba54\ubaa8\uc7a5\uc5d0\uc11c \ud3b8\uc9d1\ud55c \ub4a4 \ud655\uc7a5 \uc124\uc815\uc758 <b>\ub2e8\uc5b4\uc9d1 \uac1c\ubcc4 \ucd94\uac00\u00b7\uc218\uc815\u00b7\uc0ad\uc81c</b>\uc5d0 \ubd99\uc5ec\ub123\uc73c\uc138\uc694.</p>",
         "<hr>",
         blockBody
     ].join("");
@@ -856,14 +856,6 @@ class DefaultExtension extends MProvider {
                     value: "",
                     dialogTitle: "\ucd94\uac00 \ubc88\uc5ed \uc9c0\uce68",
                     dialogMessage: "\uc608: \uc120\ud611/\ubb34\ud611 \uc18c\uc124 \uc5b4\ud22c\ub97c \uc790\uc5f0\uc2a4\ub7fd\uac8c \uc0b4\ub824 \ubc88\uc5ed\ud558\uc138\uc694."
-                }
-            },
-            {
-                key: "use_bifrost_plugin",
-                switchPreferenceCompat: {
-                    title: "(\uace0\uae09) Bifrost Go \ud50c\ub7ec\uadf8\uc778 \uc5f0\ub3d9",
-                    summary: "\uae30\ubcf8 \uaebc\uc9d0. \ub3d9\uc801 \ube4c\ub4dc(DYNAMIC=1) Bifrost\uc5d0 novel-glossary \ud50c\ub7ec\uadf8\uc778\uc744 \uc124\uce58\ud55c \uacbd\uc6b0\uc5d0\ub9cc \ucf1c\uc138\uc694. \uaebc\uc838 \uc788\uc73c\uba74 \ub2e8\uc5b4\uc9d1\uacfc \ubc88\uc5ed \uce90\uc2dc\ub294 \uc571 \ub0b4\ubd80\uc5d0\ub9cc \uc800\uc7a5\ub429\ub2c8\ub2e4.",
-                    value: false
                 }
             },
             {
@@ -1153,26 +1145,6 @@ class DefaultExtension extends MProvider {
             this.saveWorkGlossaryAndFreq(workId, stored, freqs);
         }
         return added;
-    }
-
-    applyBifrostGlossarySyncPayload(workId, payloadObj) {
-        if (!workId || !payloadObj || typeof payloadObj !== "object" || !Array.isArray(payloadObj.terms)) {
-            return false;
-        }
-        const nextStored = {};
-        const nextFreqs = {};
-        for (const item of payloadObj.terms) {
-            const src = String(item?.src || "").trim();
-            const dst = String(item?.dst || "").trim();
-            if (!src || !dst) continue;
-            nextStored[src] = dst;
-            nextFreqs[src] = Number(item?.count || 0);
-        }
-        this.saveWorkGlossaryAndFreq(workId, nextStored, nextFreqs);
-        if (Array.isArray(payloadObj.completed_batches)) {
-            this.setPrivateJson(`bootstrap_done:${workId}`, payloadObj.completed_batches);
-        }
-        return true;
     }
 
     selectPromptGlossary(workId, chunkText) {
@@ -1479,7 +1451,7 @@ class DefaultExtension extends MProvider {
         };
     }
 
-    // --- OpenAI-compatible 8,000-char Chapter Translation + Bifrost Plugin Sync + 10~100 Chapter Glossary Bootstrap ---
+    // --- OpenAI-compatible 8,000-char Chapter Translation + 10~100 Chapter Glossary Bootstrap ---
     getChunkMemoryCache() {
         return this._chunkMemCache || (this._chunkMemCache = new Map());
     }
@@ -1493,41 +1465,9 @@ class DefaultExtension extends MProvider {
         return Object.prototype.hasOwnProperty.call(idxMap, raw) ? idxMap[raw] : 30;
     }
 
-    buildBifrostHeaders(bifrostMeta) {
-        if (!bifrostMeta || !bifrostMeta.workId || !this.boolPref("use_bifrost_plugin", false)) {
-            return {};
-        }
-        const h = {
-            "X-Novel-Work-Id": String(bifrostMeta.workId),
-            "X-Novel-Action": String(bifrostMeta.action || "translate")
-        };
-        const workTitle = bifrostMeta.workTitle || this.getPrivateString(`work_title:${bifrostMeta.workId}`, "");
-        if (workTitle) {
-            h["X-Novel-Work-Title"] = `b64:${utf8ToBase64(workTitle)}`;
-        }
-        if (bifrostMeta.chapterId !== undefined && bifrostMeta.chapterId !== null && bifrostMeta.chapterId !== "") {
-            h["X-Novel-Chapter-Id"] = String(bifrostMeta.chapterId);
-        }
-        if (bifrostMeta.chunkIdx !== undefined && bifrostMeta.chunkIdx !== null) {
-            h["X-Novel-Chunk-Index"] = String(bifrostMeta.chunkIdx);
-        }
-        if (bifrostMeta.batchKey) {
-            h["X-Novel-Batch-Key"] = String(bifrostMeta.batchKey);
-        }
-        if (bifrostMeta.forceRefresh) {
-            h["X-Novel-Force-Refresh"] = "1";
-        }
-        const customRules = this.pref("custom_glossary");
-        if (customRules) {
-            h["X-Novel-User-Rules"] = `b64:${utf8ToBase64(customRules)}`;
-        }
-        return h;
-    }
-
-    async callOpenAiChat(endpoint, apiKey, model, systemPrompt, userPrompt, bifrostMeta = null, extraPayload = null) {
+    async callOpenAiChat(endpoint, apiKey, model, systemPrompt, userPrompt, _meta = null, extraPayload = null) {
         const headers = {
-            "Content-Type": "application/json",
-            ...this.buildBifrostHeaders(bifrostMeta)
+            "Content-Type": "application/json"
         };
         if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
 
@@ -1551,10 +1491,6 @@ class DefaultExtension extends MProvider {
         }
 
         const respHeaders = res.headers || {};
-        const pluginHdr = respHeaders["x-novel-plugin"] || respHeaders["X-Novel-Plugin"] || "";
-        if (pluginHdr) {
-            this.setPrivateString("bifrost_plugin_active", "1");
-        }
 
         const rawBody = utf8Fix(res.body);
         if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -1583,39 +1519,6 @@ class DefaultExtension extends MProvider {
             throw new Error("OpenAI \uc751\ub2f5 \ubcf8\ubb38\uc774 \ube44\uc5b4 \uc788\uc2b5\ub2c8\ub2e4.");
         }
         return textOut;
-    }
-
-    async syncBifrostGlossaryIfAvailable(workId, workTitle = "") {
-        if (!workId || !this.boolPref("use_bifrost_plugin", false)) {
-            return { synced: false, completedBatches: this.getPrivateJson(`bootstrap_done:${workId}`, []) };
-        }
-        const hasKey = Boolean(this.pref("openai_api_key"));
-        const hasBase = Boolean(this.pref("openai_base_url"));
-        if (!hasKey && !hasBase) {
-            return { synced: false, completedBatches: this.getPrivateJson(`bootstrap_done:${workId}`, []) };
-        }
-        try {
-            const endpoint = resolveChatCompletionsUrl(this.pref("openai_base_url"));
-            const apiKey = this.pref("openai_api_key");
-            const model = this.pref("openai_model") || OPENAI_DEFAULT_MODEL;
-            const rawOut = await this.callOpenAiChat(
-                endpoint,
-                apiKey,
-                model,
-                "",
-                "glossary-sync",
-                { action: "get-glossary", workId, workTitle },
-                { max_tokens: 1 }
-            );
-            const parsed = JSON.parse(rawOut);
-            if (this.applyBifrostGlossarySyncPayload(workId, parsed)) {
-                return {
-                    synced: true,
-                    completedBatches: Array.isArray(parsed.completed_batches) ? parsed.completed_batches : []
-                };
-            }
-        } catch {}
-        return { synced: false, completedBatches: this.getPrivateJson(`bootstrap_done:${workId}`, []) };
     }
 
     async translateChapterWithOpenAi(workId, chapterId, title, paragraphs, allowChunkCache = true) {
@@ -1768,8 +1671,7 @@ class DefaultExtension extends MProvider {
 
     async handleGlossaryVirtualChapter(workId, fallbackName, startedAt) {
         const workTitle = this.getPrivateString(`work_title:${workId}`, "") || String(fallbackName || "").trim();
-        const syncState = await this.syncBifrostGlossaryIfAvailable(workId, workTitle);
-        let completedBatches = new Set(syncState.completedBatches || []);
+        let completedBatches = new Set(this.getPrivateJson(`bootstrap_done:${workId}`, []));
 
         const targetChapters = this.resolveBootstrapChapterCount();
         const forceRefresh = !this.boolPref("use_translation_cache", true);
@@ -1842,27 +1744,16 @@ class DefaultExtension extends MProvider {
                         }
                     );
 
-                    let handledByBifrostJson = false;
-                    try {
-                        const maybeJson = JSON.parse(rawOut);
-                        if (this.applyBifrostGlossarySyncPayload(workId, maybeJson)) {
-                            handledByBifrostJson = true;
-                            completedBatches = new Set(maybeJson.completed_batches || []);
+                    const pairs = [];
+                    for (const [src, rawDst] of parseGlossaryLines(rawOut)) {
+                        const dst = rawDst.replace(/\s*[\uff08(][^\uff09)]*[\uff09)]\s*$/, "").trim();
+                        if (isValidExtractedTerm(src, dst)) {
+                            pairs.push([src, dst]);
                         }
-                    } catch {}
-
-                    if (!handledByBifrostJson) {
-                        const pairs = [];
-                        for (const [src, rawDst] of parseGlossaryLines(rawOut)) {
-                            const dst = rawDst.replace(/\s*[\uff08(][^\uff09)]*[\uff09)]\s*$/, "").trim();
-                            if (isValidExtractedTerm(src, dst)) {
-                                pairs.push([src, dst]);
-                            }
-                        }
-                        this.mergeWorkGlossary(workId, pairs, batchChinese, `batch:${batchKey}`);
-                        completedBatches.add(batchKey);
-                        this.setPrivateJson(`bootstrap_done:${workId}`, [...completedBatches]);
                     }
+                    this.mergeWorkGlossary(workId, pairs, batchChinese, `batch:${batchKey}`);
+                    completedBatches.add(batchKey);
+                    this.setPrivateJson(`bootstrap_done:${workId}`, [...completedBatches]);
                     completedCount = endIdx;
                 }
 
@@ -1875,9 +1766,8 @@ class DefaultExtension extends MProvider {
 
         const { deletions } = this.syncAndGetEffectiveGlossary(workId);
         const sortedEntries = this.getSortedGlossaryEntries(workId);
-        const bifrostActive = syncState.synced || this.getPrivateString("bifrost_plugin_active") === "1";
         statusLines.unshift(
-            `\ub204\uc801 \uace0\uc720\uba85\uc0ac: ${sortedEntries.length}\uac1c (\ub4f1\uc7a5 \ube48\ub3c4 \ub0b4\ub9bc\ucc28\uc21c) | \uc601\uad6c \ucc28\ub2e8: ${deletions.size}\uac1c | \uc800\uc7a5\uc18c: ${bifrostActive ? `Bifrost \uc11c\ubc84 (glossaries/${workId}.txt \uc5f0\ub3d9\ub428)` : "\uc571 \ub85c\uceec \uc800\uc7a5\uc18c"}`
+            `\ub204\uc801 \uace0\uc720\uba85\uc0ac: ${sortedEntries.length}\uac1c (\ub4f1\uc7a5 \ube48\ub3c4 \ub0b4\ub9bc\ucc28\uc21c) | \uc601\uad6c \ucc28\ub2e8: ${deletions.size}\uac1c | \uc800\uc7a5\uc18c: \uc571 \ub0b4\ubd80`
         );
         if (completedBatches.size > 0) {
             statusLines.push(`\uc644\ub8cc\ub41c \uc77c\uad04 \ucd94\ucd9c \uad6c\uac04: ${[...completedBatches].join(", ")}\ud654 (\uc7ac\ucd94\ucd9c\ud558\ub824\uba74 '\ud68c\ucc28 \ubc88\uc5ed \uce90\uc2dc \uc0ac\uc6a9'\uc744 \uc7a0\uc2dc \ub044\uace0 0\ubc88 \ud68c\ucc28\ub97c \uc5ec\uc138\uc694)`);
@@ -3189,7 +3079,7 @@ class DefaultExtension extends MProvider {
         if (!raceResult.timedOut) {
             return this.appendGlossaryFooter(raceResult.done.html, ids.workId, raceResult.done.addedTerms);
         }
-        // Return notice-only screen cleanly BEFORE Mangayomi's 40.0s direct-tap timeout so jobPromise & Bifrost server finish saving to cache!
+        // Return notice-only screen cleanly BEFORE Mangayomi's 40.0s direct-tap timeout so jobPromise finishes saving to cache!
         return renderPendingTranslationHtml(rawChapter.title, ids.chapterId);
     }
 
@@ -3215,7 +3105,7 @@ class DefaultExtension extends MProvider {
         const inflightKey = `${engine}:${ids.cacheId}`;
         const inflightMap = this.getInflightJobs();
 
-        // 1) Normal persistent cache hit (L1 app cache; if cleared/evicted, Bifrost Go plugin L2 disk cache responds in < 1ms below!)
+        // 1) Normal persistent cache hit (app-local cache)
         if (engine !== "off" && useCache) {
             const cachedEntry = this.getCachedChapterEntry(ids.cacheId, engine);
             if (cachedEntry) {

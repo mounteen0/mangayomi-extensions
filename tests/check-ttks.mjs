@@ -369,12 +369,11 @@ assert.equal(detail.chapters[3].url, "/novel/chapters/congxiaofawanyaokaishichen
 const savedTocHead = JSON.parse(h.privateStore.get("toc_head:congxiaofawanyaokaishichengjiuzhenxian"));
 assert.deepEqual(savedTocHead.map(x => x.id), ["58", "59", "60"]);
 
-// 4. 8,000-char single-chunk translation + inline site ad removal + unified prompt + Bifrost headers + term frequency tracking
+// 4. 8,000-char single-chunk translation + inline site ad removal + unified prompt + term frequency tracking
 h.uiPrefs.set("openai_base_url", "https://llm.example.com/v1");
 h.uiPrefs.set("openai_api_key", "sk-key");
 h.uiPrefs.set("openai_model", "gemini-3.5-flash-lite");
 h.uiPrefs.set("glossary_display_mode", "off");
-h.uiPrefs.set("use_bifrost_plugin", true);
 
 let openAiCalls = 0;
 let lastPostHeaders = null;
@@ -387,7 +386,6 @@ h.setPostResponder(async (_url, headers, body) => {
     assert.equal("reasoning_effort" in body, false);
     return {
         statusCode: 200,
-        headers: { "x-novel-plugin": "novel-glossary/1.1.0", "x-novel-cache": "MISS" },
         body: JSON.stringify({
             choices: [{
                 message: {
@@ -399,9 +397,7 @@ h.setPostResponder(async (_url, headers, body) => {
 });
 const ch1 = await h.ext.getHtmlContent("陣問長生", "/novel/pagea/zhenwen_1.html");
 assert.equal(openAiCalls, 1, "6,500-char chapter must be sent in 1 single API call under 8,000-char chunk threshold");
-assert.equal(lastPostHeaders["X-Novel-Work-Id"], "zhenwen");
-assert.equal(lastPostHeaders["X-Novel-Chapter-Id"], "1");
-assert.equal(lastPostHeaders["X-Novel-Action"], "translate");
+assert.equal(Object.keys(lastPostHeaders).some(k => /^x-novel-/i.test(k)), false, "No Bifrost plugin headers must be sent");
 assert.ok(lastPostPayload.messages[0].content.includes("Korean Sino-Korean readings"), "Must use distilled 3-translator unified prompt");
 assert.equal(lastPostPayload.messages[1].content.includes("記住本站域名"), false, "Must strip inline ttks.tw domain watermark lines before sending to LLM");
 assert.ok(ch1.includes("초판"));
@@ -413,53 +409,20 @@ assert.equal(zhenwenFreq["道碑"], 1, "道碑 appeared once in ch-6500 and must
 // 5. Virtual Chapter 0: Initial 1~100 Chapter Batch Glossary Extraction (tested with 50 chapters -> 2 batches, or available TOC head)
 h.uiPrefs.set("bootstrap_chapter_count", "100");
 h.setGetResponder(() => ({ statusCode: 200, body: "<!--ch-slow-294-->" }));
-const bootstrapActions = [];
-h.setPostResponder(async (_url, headers) => {
-    const act = headers["X-Novel-Action"];
-    bootstrapActions.push(act);
-    if (act === "get-glossary") {
-        return {
-            statusCode: 200,
-            headers: { "x-novel-plugin": "novel-glossary/1.1.0" },
-            body: JSON.stringify({
-                choices: [{
-                    message: {
-                        content: JSON.stringify({
-                            work_id: "congxiaofawanyaokaishichengjiuzhenxian",
-                            terms: [],
-                            deletions: [],
-                            completed_batches: []
-                        })
-                    }
-                }]
-            })
-        };
-    }
+let bootstrapCalls = 0;
+h.setPostResponder(async () => {
+    bootstrapCalls++;
     return {
         statusCode: 200,
-        headers: { "x-novel-plugin": "novel-glossary/1.1.0" },
-        body: JSON.stringify({
-            choices: [{
-                message: {
-                    content: JSON.stringify({
-                        work_id: "congxiaofawanyaokaishichengjiuzhenxian",
-                        terms: [
-                            { src: "林舒", dst: "임서", count: 42 },
-                            { src: "寧言澈", dst: "영언철", count: 19 }
-                        ],
-                        deletions: [],
-                        completed_batches: ["1-3"]
-                    })
-                }
-            }]
-        })
+        body: JSON.stringify({ choices: [{ message: { content: "林舒=임서\n寧言澈=영언철" } }] })
     };
 });
 const ch0Html = await h.ext.getHtmlContent("從效法萬妖開始成就真仙", "/novel/chapters/congxiaofawanyaokaishichengjiuzhenxian/0.html");
-assert.deepEqual(bootstrapActions, ["get-glossary", "bootstrap-glossary"]);
+assert.ok(bootstrapCalls >= 1, "Virtual chapter 0 must run local batch extraction");
 assert.ok(ch0Html.includes("[replace:congxiaofawanyaokaishichengjiuzhenxian]"));
-assert.ok(ch0Html.includes("林舒=임서  # 42회"));
-assert.ok(ch0Html.includes("寧言澈=영언철  # 19회"));
+assert.ok(/林舒=임서\s+# \d+회/.test(ch0Html), "Glossary view must show term with frequency");
+assert.ok(ch0Html.includes("寧言澈=영언철"));
+assert.ok(ch0Html.includes("앱 내부"));
 
 // 5b) Test [replace:<workId>] full-replacement paste in custom_glossary
 h.uiPrefs.set("custom_glossary", "[replace:congxiaofawanyaokaishichengjiuzhenxian]\n林舒=린슈 # 42회\n");
@@ -509,4 +472,4 @@ assert.equal(slowCalls, 2);
 assert.equal(nextChapterHtml.includes("[AI 번역 백그라운드 진행 중]"), false);
 assert.ok(nextChapterHtml.includes("임서가 다음 날 아침 눈을 떴다."));
 
-console.log("PASS: TTKS (ttks.tw) v1.1.0 unified prompt, Bifrost plugin protocol, 1-100ch virtual chapter 0 bootstrap, frequency tracking, and reader budget checks passed");
+console.log("PASS: TTKS (ttks.tw) v1.1.1 unified prompt, app-local glossary/cache, 1-100ch virtual chapter 0 bootstrap, frequency tracking, and reader budget checks passed");
