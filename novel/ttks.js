@@ -4,7 +4,7 @@ const mangayomiSources = [{
     "lang": "zh",
     "baseUrl": "https://ttks.tw",
     "iconUrl": "https://raw.githubusercontent.com/example/mangayomi-extensions/main/icon/ttks.png",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "sourceCodeLanguage": 1,
     "itemType": 2,
     "isManga": false,
@@ -701,7 +701,7 @@ function renderPendingTranslationHtml(title, chapterId = "") {
         headHtml,
         "<p><b>[AI \ubc88\uc5ed \ubc31\uadf8\ub77c\uc6b4\ub4dc \uc9c4\ud589 \uc911]</b></p>",
         "<p>\ubc88\uc5ed \uc11c\ubc84 \uc751\ub2f5\uc774 \uae38\uc5b4\uc838 \ub9dd\uac00\uc694\ubbf8\uc758 40\ucd08 \ud0c0\uc784\uc544\uc6c3(\uc5f0\uacb0 \uac15\uc81c \uc885\ub8cc)\uc744 \ubc29\uc9c0\ud558\uae30 \uc704\ud574 \uc548\ub0b4\ubb38\ub9cc \uba3c\uc800 \ud45c\uc2dc\ud588\uc2b5\ub2c8\ub2e4.</p>",
-        "<p>\ud604\uc7ac Bifrost \uc11c\ubc84\uc640 \ubc31\uadf8\ub77c\uc6b4\ub4dc\uc5d0\uc11c \ubc88\uc5ed\uc774 \uacc4\uc18d \uc9c4\ud589\ub418\uc5b4 \uc790\ub3d9 \uc800\uc7a5\ub429\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 <b>\ub4a4\ub85c \ub098\uac14\ub2e4\uac00 \uc774 \ud68c\ucc28\ub97c \ub2e4\uc2dc \uc5f4\uac70\ub098 \uc0c8\ub85c\uace0\uce68</b>\ud558\uc2dc\uba74 \uc644\ub8cc\ub41c \ud55c\uad6d\uc5b4 \ubc88\uc5ed\ubcf8\uc774 \ubc14\ub85c \uc5f4\ub9bd\ub2c8\ub2e4.</p>"
+        "<p>\ubc88\uc5ed\uc774 \ubc31\uadf8\ub77c\uc6b4\ub4dc\uc5d0\uc11c \uacc4\uc18d \uc9c4\ud589\ub418\uc5b4 \uc644\ub8cc\ub418\uba74 \uc790\ub3d9 \uc800\uc7a5\ub429\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 <b>\ub4a4\ub85c \ub098\uac14\ub2e4\uac00 \uc774 \ud68c\ucc28\ub97c \ub2e4\uc2dc \uc5f4\uac70\ub098 \uc0c8\ub85c\uace0\uce68</b>\ud558\uc2dc\uba74 \uc644\ub8cc\ub41c \ud55c\uad6d\uc5b4 \ubc88\uc5ed\ubcf8\uc774 \ubc14\ub85c \uc5f4\ub9bd\ub2c8\ub2e4.</p>"
     ].join("");
 }
 
@@ -861,9 +861,9 @@ class DefaultExtension extends MProvider {
             {
                 key: "use_bifrost_plugin",
                 switchPreferenceCompat: {
-                    title: "Bifrost Go \ud50c\ub7ec\uadf8\uc778 \uc5f0\ub3d9 (\uc11c\ubc84 .txt \ub2e8\uc5b4\uc9d1 \u00b7 \ubc88\uc5ed \uacb0\uacfc \uc601\uad6c \uc800\uc7a5)",
-                    summary: "\ucf1c\uba74 Bifrost novel-glossary \ud50c\ub7ec\uadf8\uc778\uacfc \uc5f0\ub3d9\ud574 \uc11c\ubc84 \ub514\uc2a4\ud06c\uc5d0 \uc791\ud488\ubcc4 \ub2e8\uc5b4\uc9d1(.txt, \ub4f1\uc7a5 \ube48\ub3c4 \ud3ec\ud568)\uacfc \ubc88\uc5ed\ub41c \ud68c\ucc28\ub97c \uc601\uad6c \ubcf4\uad00\ud569\ub2c8\ub2e4.",
-                    value: true
+                    title: "(\uace0\uae09) Bifrost Go \ud50c\ub7ec\uadf8\uc778 \uc5f0\ub3d9",
+                    summary: "\uae30\ubcf8 \uaebc\uc9d0. \ub3d9\uc801 \ube4c\ub4dc(DYNAMIC=1) Bifrost\uc5d0 novel-glossary \ud50c\ub7ec\uadf8\uc778\uc744 \uc124\uce58\ud55c \uacbd\uc6b0\uc5d0\ub9cc \ucf1c\uc138\uc694. \uaebc\uc838 \uc788\uc73c\uba74 \ub2e8\uc5b4\uc9d1\uacfc \ubc88\uc5ed \uce90\uc2dc\ub294 \uc571 \ub0b4\ubd80\uc5d0\ub9cc \uc800\uc7a5\ub429\ub2c8\ub2e4.",
+                    value: false
                 }
             },
             {
@@ -1494,7 +1494,7 @@ class DefaultExtension extends MProvider {
     }
 
     buildBifrostHeaders(bifrostMeta) {
-        if (!bifrostMeta || !bifrostMeta.workId || !this.boolPref("use_bifrost_plugin", true)) {
+        if (!bifrostMeta || !bifrostMeta.workId || !this.boolPref("use_bifrost_plugin", false)) {
             return {};
         }
         const h = {
@@ -1586,7 +1586,7 @@ class DefaultExtension extends MProvider {
     }
 
     async syncBifrostGlossaryIfAvailable(workId, workTitle = "") {
-        if (!workId || !this.boolPref("use_bifrost_plugin", true)) {
+        if (!workId || !this.boolPref("use_bifrost_plugin", false)) {
             return { synced: false, completedBatches: this.getPrivateJson(`bootstrap_done:${workId}`, []) };
         }
         const hasKey = Boolean(this.pref("openai_api_key"));

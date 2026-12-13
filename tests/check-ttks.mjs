@@ -317,7 +317,7 @@ const h = createHarness();
 h.uiPrefs.set("translate_lists", false);
 
 // 1. Version 1.1.0 & Slow 15s Cloudflare Client.get auto-switching to direct WebView mode!
-assert.equal(h.sources[0].version, "1.1.0");
+assert.equal(h.sources[0].version, "1.1.1");
 h.setGetResponder(() => {
     h.advanceClock(15500);
     return { statusCode: 200, body: "<!--rank-p1-->" };
@@ -374,6 +374,7 @@ h.uiPrefs.set("openai_base_url", "https://llm.example.com/v1");
 h.uiPrefs.set("openai_api_key", "sk-key");
 h.uiPrefs.set("openai_model", "gemini-3.5-flash-lite");
 h.uiPrefs.set("glossary_display_mode", "off");
+h.uiPrefs.set("use_bifrost_plugin", true);
 
 let openAiCalls = 0;
 let lastPostHeaders = null;
