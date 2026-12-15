@@ -4,7 +4,7 @@ const mangayomiSources = [{
     "lang": "zh",
     "baseUrl": "https://ttks.tw",
     "iconUrl": "https://raw.githubusercontent.com/example/mangayomi-extensions/main/icon/ttks.png",
-    "version": "1.1.2",
+    "version": "1.1.3",
     "sourceCodeLanguage": 1,
     "itemType": 2,
     "isManga": false,
@@ -493,18 +493,25 @@ function resolveChatCompletionsUrl(rawBase) {
     return `${trimmed}/v1/chat/completions`;
 }
 
-// Parse user glossary edits, deletions, AND optional [replace:<workId>] full-replacement blocks:
-// - "[replace:zhenwenchangsheng]" followed by lines -> replaces that work's entire glossary
-// - "\uc6d0\ubb38=\uc0c8\ubc88\uc5ed" (with optional "# 412\ud68c" frequency comment) -> overrides/modifies that term
-// - "-\uc6d0\ubb38", "!\uc6d0\ubb38", "\uc6d0\ubb38=", "\uc6d0\ubb38=-" -> deletes that single term & blocks re-extraction
+// Parse user glossary edits, deletions, AND optional [replace:<workId>] full-replacement blocks.
+// NOTE: Mangayomi Glitch's editTextPreference dialog uses Flutter ShioriPrompt(maxLines: 1), which applies
+// FilteringTextInputFormatter.deny('\n') and deletes all '\n' characters with ZERO spaces on paste!
+// Example pasted result in app: "[replace:slug]\u6797\u8212=\uc784\uc11c\u82b8\u5a18=\uc6b4\ub0ad\u5e38\u5955=\uc0c1\ud601" or "[replace:slug];\u6797\u8212=\uc784\uc11c # 42\ud68c;\u82b8\u5a18=\uc6b4\ub0ad;".
 function parseUserGlossaryRules(rawText, targetWorkId = "") {
     const overrides = new Map();
     const deletions = new Set();
     let fullReplace = false;
-    const rawLines = String(rawText || "").split(/\r?\n/);
-
-    let activeSection = ""; // "" = global, or specific workId from [replace:<workId>]
     const targetLower = String(targetWorkId || "").toLowerCase();
+
+    let normalized = String(rawText || "")
+        .replace(/\\n/g, "\n")
+        .replace(/\r/g, "\n")
+        .replace(/(\[replace\s*:\s*[a-z0-9._-]+\])/gi, "\n$1\n")
+        .replace(/\s*#\s*\d+\s*\ud68c\s*/g, "\n")
+        .replace(/[;|]+/g, "\n");
+
+    const rawLines = normalized.split(/\n+/);
+    let activeSection = ""; // "" = global, or specific workId from [replace:<workId>]
 
     for (const rawLine of rawLines) {
         const trimmedLine = rawLine.trim();
@@ -528,19 +535,29 @@ function parseUserGlossaryRules(rawText, targetWorkId = "") {
             continue;
         }
 
-        // Strip trailing "# 412\ud68c" frequency comment before splitting tokens
-        let lineNoComment = trimmedLine;
-        const hashIdx = lineNoComment.indexOf("#");
-        if (hashIdx > 0) {
-            lineNoComment = lineNoComment.slice(0, hashIdx).trim();
+        let cleaned = trimmedLine;
+        if (!cleaned.includes("=") || cleaned.indexOf("=") === cleaned.lastIndexOf("=")) {
+            const hashIdx = cleaned.indexOf("#");
+            if (hashIdx > 0) cleaned = cleaned.slice(0, hashIdx).trim();
         }
 
-        const tokens = activeSection ? [lineNoComment] : lineNoComment.split(/[,\uff0c]+/);
+        // Re-split entries glued together when Flutter's single-line TextField stripped '\n':
+        // 1) After explicit deletion marker value (= -, = \uc0ad\uc81c, = delete) followed by next CJK term
+        // 2) Hangul/Latin/digit/closing-bracket immediately followed by "-[CJK]" or "[CJK]=" (zero-space glue!)
+        // 3) Space or comma before "[-!~]key" or "key="
+        const expanded = cleaned
+            .replace(/(=\s*(?:-|\uc0ad\uc81c|delete))(?=[\u3400-\u9fff\[])/gi, "$1\n")
+            .replace(/([\uac00-\ud7a3a-zA-Z0-9)\]\uff09\u3011])(?=[-!~]\s*[\u3400-\u9fff])/g, "$1\n")
+            .replace(/([\uac00-\ud7a3a-zA-Z0-9)\]\uff09\u3011])(?=[\u3400-\u9fff\u00b7\u2022]{1,24}\s*(?:=|->|\u2192|:|\uff1a))/g, "$1\n")
+            .replace(/[\s,\uff0c]+(?=(?:[-!~]\s*)?[^\s=\u2192:,\uff0c]{1,24}\s*(?:=|->|\u2192|:|\uff1a))/g, "\n")
+            .replace(/[\s,\uff0c]+(?=[-!~]\s*[^\s=\u2192:,\uff0c]+)/g, "\n");
+
+        const tokens = activeSection ? expanded.split(/\n+/) : expanded.split(/[\n,\uff0c]+/);
         for (const rawToken of tokens) {
             const token = rawToken.replace(/^\s*(?:[*\u2022]+|\d+[.)])\s*/, "").trim();
             if (!token) continue;
 
-            if (/^[-!~]\s*(.+)$/.test(token) && !/[=\u2192:]/.test(token)) {
+            if (/^[-!~]\s*(.+)$/.test(token) && !/[=\u2192:\uff1a]/.test(token)) {
                 const target = token.replace(/^[-!~]\s*/, "").trim();
                 if (target) {
                     deletions.add(target);
@@ -722,7 +739,7 @@ function renderVirtualGlossaryHtml(workId, workTitle, sortedEntries, deletions, 
         `<h2>[\ub2e8\uc5b4\uc9d1 \uad00\ub9ac] ${escapeHtml(titleLabel)}</h2>`,
         statusHtml,
         "<hr>",
-        "<p><b>\ud3b8\uc9d1 \uc548\ub0b4:</b> \uc571 \uc548\uc5d0\uc11c \ud1b5\uc9f8\ub85c \uc218\uc815\ud558\ub824\uba74 \uc544\ub798 <code>[replace:" + escapeHtml(workId) + "]</code> \ubd80\ud130 \ub05d\uae4c\uc9c0 \ubcf5\uc0ac\ud574 \uba54\ubaa8\uc7a5\uc5d0\uc11c \ud3b8\uc9d1\ud55c \ub4a4 \ud655\uc7a5 \uc124\uc815\uc758 <b>\ub2e8\uc5b4\uc9d1 \uac1c\ubcc4 \ucd94\uac00\u00b7\uc218\uc815\u00b7\uc0ad\uc81c</b>\uc5d0 \ubd99\uc5ec\ub123\uc73c\uc138\uc694.</p>",
+        "<p><b>\ud3b8\uc9d1 \uc548\ub0b4:</b> \uc544\ub798 <code>[replace:" + escapeHtml(workId) + "]</code> \ubd80\ud130 \ub05d\uae4c\uc9c0 \ubcf5\uc0ac\ud574 \uba54\ubaa8\uc7a5\uc5d0\uc11c \ud3b8\uc9d1\ud55c \ub4a4 \ud655\uc7a5 \uc124\uc815\uc758 <b>\ub2e8\uc5b4\uc9d1 \uac1c\ubcc4 \ucd94\uac00\u00b7\uc218\uc815\u00b7\uc0ad\uc81c</b>\uc5d0 \ubd99\uc5ec\ub123\uace0 \ud655\uc778\uc744 \ub204\ub974\uc138\uc694. (\uc571 \uc785\ub825\ucc3d \ud2b9\uc131\uc0c1 \ubd99\uc5ec\ub123\uc744 \ub54c \uc904\ubc14\uafc8\uc774 \ud55c \uc904\ub85c \ud569\uccd0\uc838 \ubcf4\uc5ec\ub3c4 \uc790\ub3d9\uc73c\ub85c \ubd84\ub9ac\u00b7\ubc18\uc601\ub429\ub2c8\ub2e4.)</p>",
         "<hr>",
         blockBody
     ].join("");
@@ -918,10 +935,10 @@ class DefaultExtension extends MProvider {
                 key: "custom_glossary",
                 editTextPreference: {
                     title: "\ub2e8\uc5b4\uc9d1 \uac1c\ubcc4 \ucd94\uac00\u00b7\uc218\uc815\u00b7\uc0ad\uc81c (\ub610\ub294 [replace:\uc791\ud488ID] \ud1b5\uc9f8 \uad50\uccb4)",
-                    summary: "\uc218\uc815: \uc6d0\ubb38=\uc0c8\ubc88\uc5ed | \uc0ad\uc81c\u00b7\ucc28\ub2e8: -\uc6d0\ubb38 | 0\ubc88 \ud68c\ucc28\uc758 [replace:\uc791\ud488ID] \ube14\ub85d \uc804\uccb4 \ubd99\uc5ec\ub123\uae30 \uc9c0\uc6d0",
+                    summary: "\uc218\uc815: \uc6d0\ubb38=\uc0c8\ubc88\uc5ed | \uc0ad\uc81c\u00b7\ucc28\ub2e8: -\uc6d0\ubb38 | [replace:\uc791\ud488ID] \uc5ec\ub7ec \uc904 \ubd99\uc5ec\ub123\uae30(\ud55c \uc904\ub85c \ud569\uccd0\uc838\ub3c4 \uc790\ub3d9 \uc778\uc2dd) \uc9c0\uc6d0",
                     value: "",
                     dialogTitle: "\ub2e8\uc5b4\uc9d1 \uc218\uc815\u00b7\uc0ad\uc81c\u00b7\ud1b5\uc9f8 \uad50\uccb4",
-                    dialogMessage: "\uc608\uc2dc:\n\u58a8\u756b=\ubb35\ud654 (\ub2e8\uc5b4 \uc218\uc815/\uace0\uc815)\n-\u7279\u597d\u770b (\uc798\ubabb \ucd94\ucd9c\ub41c \ub2e8\uc5b4 \uc0ad\uc81c \ubc0f \uc7ac\ucd94\ucd9c \ucc28\ub2e8)\n\ub610\ub294 0\ubc88 \ud68c\ucc28\uc758 [replace:\uc791\ud488ID] \ube14\ub85d\uc744 \ud3b8\uc9d1\ud574 \ubd99\uc5ec\ub123\uae30"
+                    dialogMessage: "\uc608\uc2dc: \u58a8\u756b=\ubb35\ud654, -\u7279\u597d\u770b\n\ub610\ub294 \uba54\ubaa8\uc7a5\uc5d0\uc11c \ud3b8\uc9d1\ud55c [replace:\uc791\ud488ID] \ubaa9\ub85d \uc804\uccb4\ub97c \uadf8\ub300\ub85c \ubd99\uc5ec\ub123\uc73c\uc138\uc694.\n(\uc571 \uc785\ub825\ucc3d\uc774 \ud55c \uc904\uc774\ub77c \uc904\ubc14\uafc8\uc774 \ubd99\uc5b4 \ubcf4\uc5ec\ub3c4 \uc790\ub3d9\uc73c\ub85c \ud56d\ubaa9\ubcc4 \ubd84\ub9ac\ub429\ub2c8\ub2e4.)"
                 }
             },
             {

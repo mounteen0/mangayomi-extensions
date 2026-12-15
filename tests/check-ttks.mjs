@@ -317,7 +317,7 @@ const h = createHarness();
 h.uiPrefs.set("translate_lists", false);
 
 // 1. Version 1.1.0 & Slow 15s Cloudflare Client.get auto-switching to direct WebView mode!
-assert.equal(h.sources[0].version, "1.1.2");
+assert.equal(h.sources[0].version, "1.1.3");
 h.setGetResponder(() => {
     h.advanceClock(15500);
     return { statusCode: 200, body: "<!--rank-p1-->" };
@@ -424,10 +424,54 @@ assert.ok(/林舒=임서\s+# \d+회/.test(ch0Html), "Glossary view must show ter
 assert.ok(ch0Html.includes("寧言澈=영언철"));
 assert.ok(ch0Html.includes("앱 내부"));
 
-// 5b) Test [replace:<workId>] full-replacement paste in custom_glossary
+// 5b) Test [replace:<workId>] full-replacement paste in custom_glossary (both multiline AND Flutter maxLines:1 singleLineFormatter zero-newline paste!)
 h.uiPrefs.set("custom_glossary", "[replace:congxiaofawanyaokaishichengjiuzhenxian]\n林舒=린슈 # 42회\n");
 const afterReplace = JSON.parse(JSON.stringify(h.ext.getEffectiveGlossary("congxiaofawanyaokaishichengjiuzhenxian")));
 assert.deepEqual(afterReplace, { "林舒": "린슈" }, "[replace:<workId>] must replace that work's glossary cleanly while stripping # N회 comments");
+
+const flutterSingleLinePasted = `[replace:congxiaofawanyaokaishichengjiuzhenxian]
+林舒=임서
+芸娘=운낭
+常奕=상혁
+田敬淵=전경연
+老楊=노양
+言瑾=언근
+董成=동성
+花姐=화가
+張仲平=중평
+黑水城=흑수성
+張辭=장사
+鴻運武館=홍운무관
+白楓=백풍
+南郊=남교
+劉三爺=유삼야
+狡狐堂=교호당
+白虎堂=백호당
+趙鵬=조붕
+劉老三=유로삼
+秦雲海=진운해
+金桂=금계
+小六子=소육자
+劉振=유진
+王旭=왕욱
+馬氏=마씨
+陳老太=진노태
+余笙=여생
+顧南枝=고남지
+青尾狐=청미호
+白狼=백랑
+高腳狐=고각호
+劉三=유삼
+青柳街=청류가
+殷翊=은익
+顧大人=고대인`.replace(/\n/g, "");
+h.uiPrefs.set("custom_glossary", flutterSingleLinePasted);
+const afterSingleLinePaste = JSON.parse(JSON.stringify(h.ext.getEffectiveGlossary("congxiaofawanyaokaishichengjiuzhenxian")));
+assert.equal(Object.keys(afterSingleLinePaste).length, 35, "All 35 terms must be parsed even when Flutter singleLineFormatter strips all \\n characters");
+assert.equal(afterSingleLinePaste["林舒"], "임서");
+assert.equal(afterSingleLinePaste["張仲平"], "중평");
+assert.equal(afterSingleLinePaste["鴻運武館"], "홍운무관");
+assert.equal(afterSingleLinePaste["顧大人"], "고대인");
 h.uiPrefs.set("custom_glossary", "");
 
 // 6. Direct TOC Tap (>34.0s) -> Notice-Only Banner + True Mid-Flight Cross-Isolate Join!
@@ -472,4 +516,4 @@ assert.equal(slowCalls, 2);
 assert.equal(nextChapterHtml.includes("[AI 번역 백그라운드 진행 중]"), false);
 assert.ok(nextChapterHtml.includes("임서가 다음 날 아침 눈을 떴다."));
 
-console.log("PASS: TTKS (ttks.tw) v1.1.2 unified prompt, app-local glossary/cache, 1-100ch virtual chapter 0 bootstrap, frequency tracking, and reader budget checks passed");
+console.log("PASS: TTKS (ttks.tw) v1.1.3 unified prompt, app-local glossary/cache, 1-100ch virtual chapter 0 bootstrap, frequency tracking, and reader budget checks passed");

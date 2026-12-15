@@ -4,14 +4,14 @@
 
 ## 포함된 구성
 
-- **[`novel/ttks.js`](novel/ttks.js)** (`v1.1.2`, `https://ttks.tw` · **TTKS 天天看小說**, `id: 692652651`)
+- **[`novel/ttks.js`](novel/ttks.js)** (`v1.1.3`, `https://ttks.tw` · **TTKS 天天看小說**, `id: 692652651`)
   - **인기(`getPopular`)**: `https://ttks.tw/novel/rank`
   - **최신(`getLatestUpdates`)**: `https://ttks.tw/` 메인 페이지의 `class="pure-g update_chapter_list"` 섹션 직접 파싱
   - **필터(`getFilterList`)**: `https://ttks.tw/novel/class/*` 17개 실분류 + 직접 입력 + `/index_N` 페이지네이션 지원
   - **검색(`search`)**: `/novel/search?searchkey=...&searchtype=all` 다중 검색 결과 목록 + 단일 결과 일치 시 작품 상세 페이지 리다이렉트 자동 감지
   - **회차 순번 접두어 & `0번 가상 회차`**: URL 회차 순번(`/59.html` → `59 - 上架感言`) 접두어 부착 및 목차 최하단에 **`0 - [단어집 확인 / 초기 일괄 추출]`** 가상 회차 자동 배치
 
-## 핵심 기능 요약 (`v1.1.2`)
+## 핵심 기능 요약 (`v1.1.3`)
 
 1. **3대 번역기 정수 통합 프롬프트 + 8,000자 번호 유지 번역**
    - 배치번역기(용어집 최우선) + 프리필(무검열·과거형 서술) + 콜로모(1:1 줄 대응·중국어 한국 한자음 원칙) + 글리치(문장부호·화자별 말투 보존) 통합 지침 적용 및 사이트 도메인 홍보 워터마크 줄 자동 제거.
