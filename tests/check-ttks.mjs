@@ -317,7 +317,7 @@ const h = createHarness();
 h.uiPrefs.set("translate_lists", false);
 
 // 1. Version 1.1.0 & Slow 15s Cloudflare Client.get auto-switching to direct WebView mode!
-assert.equal(h.sources[0].version, "1.1.3");
+assert.equal(h.sources[0].version, "1.1.4");
 h.setGetResponder(() => {
     h.advanceClock(15500);
     return { statusCode: 200, body: "<!--rank-p1-->" };
@@ -406,8 +406,13 @@ const zhenwenFreq = JSON.parse(h.privateStore.get("glossary_freq:zhenwen"));
 assert.equal(zhenwenFreq["墨畫"], 2, "墨畫 appeared twice in ch-6500 and must record count=2");
 assert.equal(zhenwenFreq["道碑"], 1, "道碑 appeared once in ch-6500 and must record count=1");
 
-// 5. Virtual Chapter 0: Initial 1~100 Chapter Batch Glossary Extraction (tested with 50 chapters -> 2 batches, or available TOC head)
-h.uiPrefs.set("bootstrap_chapter_count", "100");
+// 5. Virtual Chapter 0: 30 chapters must be sent in 1 single batch ("1-30", NOT 25 + 5), while 50 chapters splits into 2 batches ("1-25", "26-50")
+h.uiPrefs.set("bootstrap_chapter_count", "30");
+const toc30 = Array.from({ length: 50 }, (_, idx) => ({
+    id: String(idx + 1),
+    path: `/novel/chapters/test30work/${idx + 1}.html`
+}));
+h.privateStore.set("toc_head:test30work", JSON.stringify(toc30));
 h.setGetResponder(() => ({ statusCode: 200, body: "<!--ch-slow-294-->" }));
 let bootstrapCalls = 0;
 h.setPostResponder(async () => {
@@ -417,6 +422,13 @@ h.setPostResponder(async () => {
         body: JSON.stringify({ choices: [{ message: { content: "林舒=임서\n寧言澈=영언철" } }] })
     };
 });
+const ch0Html30 = await h.ext.getHtmlContent("30화 단일배치 테스트", "/novel/chapters/test30work/0.html");
+assert.equal(bootstrapCalls, 1, "30-chapter recommended default must execute in 1 single LLM batch without splitting 25 + 5");
+assert.deepEqual(JSON.parse(h.privateStore.get("bootstrap_done:test30work")), ["1-30"]);
+assert.ok(ch0Html30.includes("1-30화"));
+
+h.uiPrefs.set("bootstrap_chapter_count", "100");
+bootstrapCalls = 0;
 const ch0Html = await h.ext.getHtmlContent("從效法萬妖開始成就真仙", "/novel/chapters/congxiaofawanyaokaishichengjiuzhenxian/0.html");
 assert.ok(bootstrapCalls >= 1, "Virtual chapter 0 must run local batch extraction");
 assert.ok(ch0Html.includes("[replace:congxiaofawanyaokaishichengjiuzhenxian]"));
@@ -516,4 +528,4 @@ assert.equal(slowCalls, 2);
 assert.equal(nextChapterHtml.includes("[AI 번역 백그라운드 진행 중]"), false);
 assert.ok(nextChapterHtml.includes("임서가 다음 날 아침 눈을 떴다."));
 
-console.log("PASS: TTKS (ttks.tw) v1.1.3 unified prompt, app-local glossary/cache, 1-100ch virtual chapter 0 bootstrap, frequency tracking, and reader budget checks passed");
+console.log("PASS: TTKS (ttks.tw) v1.1.4 unified prompt, app-local glossary/cache, 1-100ch virtual chapter 0 bootstrap, frequency tracking, and reader budget checks passed");

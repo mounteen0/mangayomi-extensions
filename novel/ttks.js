@@ -4,7 +4,7 @@ const mangayomiSources = [{
     "lang": "zh",
     "baseUrl": "https://ttks.tw",
     "iconUrl": "https://raw.githubusercontent.com/example/mangayomi-extensions/main/icon/ttks.png",
-    "version": "1.1.3",
+    "version": "1.1.4",
     "sourceCodeLanguage": 1,
     "itemType": 2,
     "isManga": false,
@@ -908,7 +908,7 @@ class DefaultExtension extends MProvider {
                     entries: [
                         "10\ud654 (\uc18c\ud615/\uc800\uc6a9\ub7c9 \ubaa8\ub378 \uad8c\uc7a5)",
                         "20\ud654",
-                        "30\ud654 (\uad8c\uc7a5)",
+                        "30\ud654 (\uad8c\uc7a5 \u00b7 1\ud68c \uc77c\uad04 \ucd94\ucd9c)",
                         "50\ud654 (25\ud654\uc529 2\ud68c \ubd84\ud560 \ucd94\ucd9c)",
                         "75\ud654 (25\ud654\uc529 3\ud68c \ubd84\ud560 \ucd94\ucd9c)",
                         "100\ud654 (\ucd5c\ub300 \u00b7 25\ud654\uc529 4\ud68c \ubd84\ud560 \ucd94\ucd9c)",
@@ -1713,10 +1713,14 @@ class DefaultExtension extends MProvider {
                 const systemPrompt = buildBootstrapSystemPrompt();
 
                 const batches = [];
-                for (let i = 0; i < slice.length; i += BOOTSTRAP_BATCH_SIZE) {
-                    const sub = slice.slice(i, i + BOOTSTRAP_BATCH_SIZE);
+                for (let i = 0; i < slice.length;) {
+                    const remaining = slice.length - i;
+                    // Send <= 30 chapters in one single batch (avoid awkward 25 + 5 tail split!)
+                    const take = remaining <= BOOTSTRAP_BATCH_SIZE + 5 ? remaining : BOOTSTRAP_BATCH_SIZE;
+                    const sub = slice.slice(i, i + take);
                     const batchKey = `${i + 1}-${i + sub.length}`;
                     batches.push({ sub, batchKey, endIdx: i + sub.length });
+                    i += take;
                 }
 
                 let pausedForBudget = false;
