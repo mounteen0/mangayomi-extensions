@@ -1,5 +1,77 @@
 [
   {
+    "id": 1467021839,
+    "name": "Hitomi",
+    "lang": "ko",
+    "baseUrl": "https://hitomi.la",
+    "version": "1.0.2",
+    "isNsfw": true,
+    "itemType": 0,
+    "isManga": true,
+    "sourceCodeLanguage": 1,
+    "hasCloudflare": false,
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/manga/hitomi.js?v=1.0.2"
+  },
+  {
+    "id": 1572038461,
+    "name": "hanime.tv",
+    "lang": "ko",
+    "baseUrl": "https://hanime.tv",
+    "version": "1.0.2",
+    "isNsfw": true,
+    "hasCloudflare": true,
+    "itemType": 1,
+    "isManga": false,
+    "sourceCodeLanguage": 1,
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/anime/hanimetv.js?v=1.0.2"
+  },
+  {
+    "id": 1731044817,
+    "name": "카쿠요무",
+    "lang": "ja",
+    "baseUrl": "https://kakuyomu.jp",
+    "version": "1.0.4",
+    "isNsfw": false,
+    "itemType": 2,
+    "isManga": false,
+    "sourceCodeLanguage": 1,
+    "hasCloudflare": false,
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/novel/kakuyomu.js?v=1.0.4"
+  },
+  {
+    "id": 1207384516,
+    "name": "소설가가 되자",
+    "lang": "ja",
+    "baseUrl": "https://ncode.syosetu.com",
+    "version": "1.0.1",
+    "isNsfw": false,
+    "itemType": 2,
+    "isManga": false,
+    "additionalParams": "{\"r18\":false}",
+    "sourceCodeLanguage": 1,
+    "hasCloudflare": false,
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/novel/syosetu.js?v=1.0.1"
+  },
+  {
+    "id": 1608263129,
+    "name": "녹턴 노벨즈",
+    "lang": "ja",
+    "baseUrl": "https://novel18.syosetu.com",
+    "version": "1.0.1",
+    "isNsfw": true,
+    "itemType": 2,
+    "isManga": false,
+    "additionalParams": "{\"r18\":true}",
+    "sourceCodeLanguage": 1,
+    "hasCloudflare": false,
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/novel/syosetu.js?v=1.0.1"
+  },
+  {
     "id": 692652651,
     "name": "TTKS (天天看小說)",
     "lang": "zh",
@@ -11,6 +83,6 @@
     "isManga": false,
     "isNsfw": false,
     "hasCloudflare": true,
-    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/novel/ttks.js?v=1.1.4"
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/novel/ttks.js?v=1.1.4"
   }
 ]

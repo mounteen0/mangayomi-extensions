@@ -5,16 +5,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const sourcePath = path.join(root, "novel/ttks.js");
+const sourcePath = path.join(root, "extensions/novel/ttks.js");
 const rawBytes = await readFile(sourcePath);
 const code = rawBytes.toString("utf8");
 const latin1Code = rawBytes.toString("latin1");
 const plain = value => JSON.parse(JSON.stringify(value));
 
 // 100% 7-bit ASCII invariance check
-assert.equal(/[^\x00-\x7f]/.test(code), false, "novel/ttks.js must contain only 7-bit ASCII characters");
+assert.equal(/[^\x00-\x7f]/.test(code), false, "extensions/novel/ttks.js must contain only 7-bit ASCII characters");
 assert.equal(code, latin1Code);
-assert.equal(/\bconsole\.log\b/.test(code), false, "novel/ttks.js must not contain console.log");
+assert.equal(/\bconsole\.log\b/.test(code), false, "extensions/novel/ttks.js must not contain console.log");
 assert.equal(/openai_reasoning_effort|reasoning_effort/.test(code), false, "reasoning_effort must be removed");
 
 function decodeEntities(str) {
