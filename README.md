@@ -24,7 +24,7 @@ tests/              # 오프라인 검증 테스트
 ## 망가요미 앱에 저장소 추가
 
 ```text
-https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/index.json
+https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/index.json
 ```
 
 ## 오프라인 검증 및 저장소 인덱스 갱신
