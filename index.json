@@ -10,8 +10,8 @@
     "isManga": true,
     "sourceCodeLanguage": 1,
     "hasCloudflare": false,
-    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
-    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/manga/hitomi.js?v=1.0.2"
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/extensions/manga/hitomi.js?v=1.0.2"
   },
   {
     "id": 1572038461,
@@ -24,8 +24,8 @@
     "itemType": 1,
     "isManga": false,
     "sourceCodeLanguage": 1,
-    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
-    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/anime/hanimetv.js?v=1.0.2"
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/extensions/anime/hanimetv.js?v=1.0.2"
   },
   {
     "id": 1731044817,
@@ -38,8 +38,8 @@
     "isManga": false,
     "sourceCodeLanguage": 1,
     "hasCloudflare": false,
-    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
-    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/novel/kakuyomu.js?v=1.0.4"
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/extensions/novel/kakuyomu.js?v=1.0.4"
   },
   {
     "id": 1207384516,
@@ -53,8 +53,8 @@
     "additionalParams": "{\"r18\":false}",
     "sourceCodeLanguage": 1,
     "hasCloudflare": false,
-    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
-    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/novel/syosetu.js?v=1.0.1"
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/extensions/novel/syosetu.js?v=1.0.1"
   },
   {
     "id": 1608263129,
@@ -68,21 +68,21 @@
     "additionalParams": "{\"r18\":true}",
     "sourceCodeLanguage": 1,
     "hasCloudflare": false,
-    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
-    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/novel/syosetu.js?v=1.0.1"
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/icon/ttks.png",
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/extensions/novel/syosetu.js?v=1.0.1"
   },
   {
     "id": 692652651,
     "name": "TTKS (天天看小說)",
     "lang": "zh",
     "baseUrl": "https://ttks.tw",
-    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/icon/ttks.png",
+    "iconUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/icon/ttks.png",
     "version": "1.1.4",
     "sourceCodeLanguage": 1,
     "itemType": 2,
     "isManga": false,
     "isNsfw": false,
     "hasCloudflare": true,
-    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/extensions/novel/ttks.js?v=1.1.4"
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/extensions/novel/ttks.js?v=1.1.4"
   }
 ]

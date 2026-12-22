@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const rootDir = fileURLToPath(new URL("../", import.meta.url));
 const [
-    base = "https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main",
-    name = "Mounteen Mangayomi Extensions"
+    base = "https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main",
+    name = "Mounteen Mangayomi Personalization"
 ] = process.argv.slice(2);
 
 function httpUrl(value) {

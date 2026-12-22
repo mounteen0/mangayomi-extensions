@@ -1,4 +1,4 @@
-# Mangayomi Glitch 확장 프로그램 저장소 (`mangayomi-extensions`)
+# Mangayomi Glitch 확장 프로그램 저장소 (`mangayomi-personalization`)
 
 **Mangayomi Glitch 통합 확장 프로그램 저장소**입니다. 하나의 저장소 URL로 포함된 모든 만화·애니·소설 확장을 설치·업데이트할 수 있습니다.
 
@@ -24,7 +24,7 @@ tests/              # 오프라인 검증 테스트
 ## 망가요미 앱에 저장소 추가
 
 ```text
-https://raw.githubusercontent.com/mounteen0/mangayomi-extensions/main/index.json
+https://raw.githubusercontent.com/mounteen0/mangayomi-personalization/main/index.json
 ```
 
 ## 오프라인 검증 및 저장소 인덱스 갱신
